@@ -1,0 +1,11 @@
+
+POST http://localhost:8000/api/transactions/
+Content-Type: application/json
+
+{
+    "text": "salaire aout",
+    "amount": 2000.00
+}
+
+###
+GET http://localhost:8000/api/transactions/
