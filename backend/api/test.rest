@@ -9,3 +9,24 @@ Content-Type: application/json
 
 ###
 GET http://localhost:8000/api/transactions/
+
+###
+DELETE  http://localhost:8000/api/transactions/c3440b73-d865-4db0-ad2c-de9556844f58/
+
+###
+PUT http://localhost:8000/api/transactions/88abe8dc-b6d4-47ab-ac83-7a524cb5306a/
+Content-Type: application/json
+
+{
+    "text": "salaire fevrier",
+    "amount": 3000.00
+}
+
+###
+PATCH http://localhost:8000/api/transactions/88abe8dc-b6d4-47ab-ac83-7a524cb5306a/
+Content-Type: application/json
+
+{
+    "text": "salaire aout"
+    
+}

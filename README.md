@@ -1,6 +1,6 @@
 # Projet fullstack : Django &  Next.js
 
-Application web moderne combinant la  puissance de django et DRF pour l'API et la rapidite de Next.js pour l'interface utilisateur
+Application web moderne combinant la  puissance de django et DRF pour l'API et la rapidite de Next.js pour l'interface utilisateur qui permet de gerer ses depenses personelles.
 
 ## Structure  du Projet
 

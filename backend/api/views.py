@@ -11,4 +11,4 @@ class TransactionListCreateView(generics.ListCreateAPIView):
 class TransactionRetrieveUpdateDestroyView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Transaction.objects.all()
     serializer_class = TransactionSerializer
-    lookup_fields = 'id'
+    lookup_field = 'id'
