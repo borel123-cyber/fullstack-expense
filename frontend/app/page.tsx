@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import api from "./api";
 import toast from "react-hot-toast";
-import { ArrowUpCircle, Wallet } from "lucide-react";
+import { ArrowDownCircle, ArrowUpCircle, Wallet, Activity, TrendingUp, TrendingDown, Trash, PlusCircle } from "lucide-react";
 
 type Transaction = {
   id:string;
@@ -13,6 +13,9 @@ type Transaction = {
 }
 export default function Home() {
   const [transactions, setTransactions] = useState<Transaction[]>([])
+  const [text, setText] = useState<string>("")
+  const [amounts, setAmounts] = useState<number | "">("")
+  const [Loading, setLoading] = useState(false)
 
   const getTransactions = async() => {
     try{
@@ -22,6 +25,44 @@ export default function Home() {
     }catch(error){
       console.error("Erreur de chargement transactions", error)
       toast.error("Erreur de chargement transactions")
+    } 
+  }
+
+    const deleteTransactions = async(id:string) => {
+    try{
+      await api.delete(`transactions/${id}/`)
+      getTransactions()
+      toast.success("transaction supprimee")
+    }catch(error){
+      console.error("Erreur de suppression transaction", error)
+      toast.error("Erreur de suppression de la transaction")
+    }
+  }
+
+    const addTransactions = async() => {
+      if (!text || amounts == "" || isNaN(Number(amounts))){
+        toast.error("merci de remplr texte et montant valides")
+        return
+      }
+      setLoading(true)
+    try{
+      const res = await api.post<Transaction>(`transactions/`, {
+        text,
+        amount: Number(amounts)
+      })
+      getTransactions()
+      const modal = document.getElementById('my_modal_3') as HTMLDialogElement
+      if (modal){
+        modal.close()
+      }
+      toast.success("transaction ajoutee avec succes")
+      setText("")
+      setAmounts("")
+    }catch(error){
+      console.error("Erreur d'ajout", error)
+      toast.error("Erreur d'ajout de la transaction")
+    }finally{
+      setLoading(false)
     }
   }
 
@@ -45,41 +86,121 @@ export default function Home() {
   }
   return (
     <div className="w-2/3 flex flex-col gap-4">
-      <div className="flex justify-betweem rounded-2x1 border-2 border-warning/10 border-dashed bg-warning/5 p-5">
+      <div className="flex justify-between rounded-2xl border-2 border-warning/10 border-dashed bg-warning/5 p-5">
         <div className="flex flex-col gap-1">
-            <div className="badge badge-soft">
-              <Wallet className="w-4 h4"/>
-              votre solde
-            </div>
-            <div className="stat-value">
-                {balance.toFixed(2)} $
-            </div>
+          <div className="badge badge-soft">
+            <Wallet className="w-4 h4"/>
+            votre solde
+          </div>
+          <div className="stat-value">
+              {balance.toFixed(2)} $
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <div className="badge badge-soft badge-succes">
+            <ArrowUpCircle className="w-4 h4"/>
+            Revenus
+          </div>
+          <div className="stat-value">
+              {income.toFixed(2)} $
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <div className="badge badge-soft badge-error">
+            <ArrowDownCircle className="w-4 h4"/>
+            Depenses
+          </div>
+          <div className="stat-value">
+              {expense.toFixed(2)} $
+          </div>
         </div>
       </div>
 
-      <div className="flex justify-betweem rounded-2x1 border-2 border-warning/10 border-dashed bg-warning/5 p-5">
-        <div className="flex flex-col gap-1">
-            <div className="badge badge-soft">
-              <ArrowUpCircle className="w-4 h4"/>
-              votre solde
+      <div className="rounded-2xl border-2 border-warning/10 border-dashed bg-warning/5 p-5">
+        <div className="flex justify-between items-center mb-1">
+            <div className="badge badge-soft badge-warning gap-1">
+              <Activity className="w-4 h-4" />
+              Depenses vs Revenus
             </div>
-            <div className="stat-value">
-                {balance.toFixed(2)} $
-            </div>
+            <div> {ratio.toFixed(0)}%</div>
         </div>
-      </div>
+        <progress className="progress progress-warning w-full" value={ratio} max={100}></progress>
+      </div> 
 
-      <div className="flex justify-betweem rounded-2x1 border-2 border-warning/10 border-dashed bg-warning/5 p-5">
-        <div className="flex flex-col gap-1">
-            <div className="badge badge-soft">
-              <Wallet className="w-4 h4"/>
-              votre solde
+       {/*<button></button>*/}
+       {/* you can open the modal using document.getElementById('ID'),showModal() method */}
+       <button className="btn btn-warning" onClick={() => (document.getElementById('my_modal_3') as HTMLDialogElement).showModal()}>
+        <PlusCircle className="w-4 h-4"/>
+        Ajouter une transaction
+       </button>
+
+
+       <div className="overflow-x-auto rounded-2xl border-2 border-warning/10 border-dashed bg-warning/5">
+        <table className="table">
+          {/*head */}
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Description</th>
+              <th>Montant</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {transactions.map((t, index) => (
+              <tr key={t.id}>
+                <th>{index + 1}</th>
+                <td>{t.text}</td>
+                <td className="font-semibold flex items-center gap-2">
+                  {t.amount > 0 ? (
+                    <TrendingUp className="text-success w-6 h-6" />
+                  ): (
+                    <TrendingDown className="text-error w-6 h-6" />
+                  )}
+
+                  {t.amount > 0 ? `+${t.amount}` : `${t.amount}`}
+                </td>
+                <td>
+                  {formatDate(t.created_at)}
+                </td>
+                <td>
+                  <button className="btn btn-sm btn-error btn-soft" title="supprimer" onClick={() => deleteTransactions(t.id)}>
+                    <Trash />
+                  </button>
+                </td>
+              </tr>
+
+            )
+          )}
+          </tbody>
+        </table>
+       </div>
+
+       <dialog id="my_modal_3" className="modal backdrop-blur">
+        <div className="modal-box border-2 border-warning/10 border-dashed">
+          <form method="dialog">
+            {/*if therer is a button in form, it will close the modal */}
+            <button className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">X</button>
+          </form>
+          <h3 className="font-bold text-lg">Ajouter une transaction</h3>
+          <div className="flex flex-col gap-4 mt-4">
+            <div className="flex flex-col gap-2">
+              <label htmlFor="label">Texte</label>
+              <input type="text" name="text" value={text} onChange={e => setText(e.target.value)} placeholder="Entrer le texte" className="input w-full"/>
             </div>
-            <div className="stat-value">
-                {balance.toFixed(2)} $
+            <div className="flex flex-col gap-2">
+              <label htmlFor="label">Montant (Negatif - depense, positif - revenu)</label>
+              <input type="number" name="amounts" value={amounts} onChange={e => setAmounts(e.target.value === "" ? "" : Number(e.target.value))} placeholder="Entrer le montant" className="input w-full"/>
             </div>
+            <button className="w-full btn btn-warning" onClick={addTransactions} disabled={Loading}>
+              <PlusCircle className="w-4 h-4" />
+            </button>
+          </div>
         </div>
-      </div>
+       </dialog>
     </div>
   );
 }
